@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misión Feria de datos</title>
+<meta name="claude:search" content="Juego por fases para practicar tablas de frecuencias de 4.º ESO: recuento, frecuencias relativas, porcentajes, acumuladas, intervalos y marca de clase, caza de errores e interpretación con datos de una encuesta sobre pantallas y sueño. Tiene pistas, intentos, avance guardado con código para continuar y un informe en PDF autocorregido por criterios de evaluación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro y animado, de aula; IDEA: la hoja de recuento de la encuesta «Pantallas y descanso»;
+   PICTURE: tarjeta de recuento con palotes bajo una luna; COLOUR: azul cobalto nocturno, papel blanco, coral para lo que importa;
+   TYPE: Sora para títulos, Atkinson Hyperlegible para leer, JetBrains Mono para los números; LAYOUT: una columna de juego, barra de fases arriba */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f8,#0e1324);--paper:light-dark(#ffffff,#171f37);--paper2:light-dark(#f5f7fc,#1d2643);
+--ink:light-dark(#141a2e,#e9edf8);--muted:light-dark(#55607b,#9ea8c4);--line:light-dark(#cbd2e4,#2e3a5e);
+--cob:light-dark(#2a47c9,#8ea1ff);--cobf:light-dark(#2a47c9,#1b2a6b);--coral:light-dark(#e8462a,#ff7a5f);--coralink:light-dark(#fff,#1a0b06);
+--ok:light-dark(#0d7a4f,#55d9a3);--okbg:light-dark(#dff3e9,#11301f);--bad:light-dark(#bf2f27,#ff9289);--badbg:light-dark(#fbe5e2,#3a1918);
+--disp:'Sora',system-ui,sans-serif;--body:'Atkinson Hyperlegible',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);line-height:1.08;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--cobf);color:#fff;padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.hero .in{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(34px,6vw,54px);font-weight:800;letter-spacing:-.01em}
+.hero p{font-size:18px;color:#dfe5ff;margin:14px 0 0;max-width:34em}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:700px){.hero .in{grid-template-columns:1fr}.hero svg{max-width:360px}}
+main{max-width:880px;margin:0 auto;padding:24px 16px 64px}
+.panel{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,26px)}
+.btn{background:var(--coral);color:var(--coralink);border:0;border-radius:12px;padding:12px 22px;font-weight:700;min-height:48px;cursor:pointer}
+.btn.alt{background:var(--cob);color:light-dark(#fff,#0e1324)}
+.btn.gh{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.lnk{background:none;border:0;color:var(--cob);text-decoration:underline;font-weight:700;padding:10px 4px;min-height:44px;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label.f{display:block;font-weight:700;margin:14px 0 6px}
+input.t,textarea.t{width:100%;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--paper2);font-size:16px}
+textarea.t{font-family:var(--mono);font-size:13px;min-height:90px;word-break:break-all}
+.err{color:var(--bad);font-weight:700;min-height:1.4em;margin:8px 0 0}
+.note{color:var(--muted);font-size:15px}
+.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.ph{background:var(--paper2);border-radius:12px;padding:12px 14px;border:1.5px solid var(--line)}
+.ph b{font-family:var(--disp);display:block;font-size:16px}
+.ph span{font-size:14px;color:var(--muted)}
+@media(max-width:620px){.phs{grid-template-columns:1fr 1fr}}
+</style>
+<section class="hero" id="hero">
+  <div class="in">
+    <div>
+      <h1>Misión Feria de datos: tablas de frecuencias</h1>
+      <p>Antes de la Feria de datos hay que poner en orden las respuestas de la encuesta «Pantallas y descanso». Recuenta, completa tablas, caza errores e interpreta. Unos 35 minutos, por fases.</p>
+    </div>
+    <svg viewBox="0 0 360 250" role="img" aria-label="Hoja de recuento con palotes bajo una luna">
+      <circle cx="306" cy="44" r="26" fill="#ffd9a0"/><circle cx="318" cy="36" r="24" style="fill:var(--cobf)"/>
+      <g fill="#fff" opacity=".7"><circle cx="40" cy="28" r="2"/><circle cx="250" cy="20" r="1.6"/><circle cx="196" cy="54" r="1.8"/><circle cx="90" cy="60" r="1.4"/></g>
+      <rect x="40" y="74" width="270" height="170" rx="12" fill="#10205e" opacity=".5"/>
+      <rect x="30" y="64" width="270" height="170" rx="12" fill="#fff"/>
+      <rect x="30" y="64" width="270" height="34" rx="12" fill="#ff5a3c"/><rect x="30" y="86" width="270" height="12" fill="#ff5a3c"/>
+      <text x="46" y="87" font-family="Sora,sans-serif" font-weight="700" font-size="14" fill="#fff">Móvil por la noche</text>
+      <g font-family="JetBrains Mono,monospace" font-size="13" fill="#141a2e">
+        <text x="46" y="124">A mano</text><text x="46" y="158">Lejos</text><text x="46" y="192">Fuera</text><text x="46" y="224">No tengo</text>
+        <text x="270" y="124" text-anchor="end" font-weight="700">11</text><text x="270" y="158" text-anchor="end" font-weight="700">6</text><text x="270" y="192" text-anchor="end" font-weight="700">5</text><text x="270" y="224" text-anchor="end" font-weight="700">3</text>
+      </g>
+      <g stroke="#2a47c9" stroke-width="3" stroke-linecap="round" id="tally">
+        <path d="M128 110v18M136 110v18M144 110v18M152 110v18M122 126l38-14M172 110v18M180 110v18M188 110v18M196 110v18M166 126l38-14M216 110v18"/>
+        <path d="M128 144v18M136 144v18M144 144v18M152 144v18M122 160l38-14M172 144v18"/>
+        <path d="M128 178v18M136 178v18M144 178v18M152 178v18M122 194l38-14"/>
+        <path d="M128 210v18M136 210v18M144 210v18"/>
+      </g>
+    </svg>
+  </div>
+</section>
+<main id="app" aria-live="polite">
+  <section class="panel"><p class="note">Cargando la misión…</p></section>
+</main>
+<style>
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.top .who{font-weight:700}
+.clock{font-family:var(--mono);font-weight:700;background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px}
+.clock.late{color:var(--coral);border-color:var(--coral)}
+.bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 16px}
+.seg{border-radius:8px;background:var(--paper);border:1.5px solid var(--line);padding:6px 8px;font-size:13px;line-height:1.25}
+.seg b{display:block;font-family:var(--disp);font-size:12px;color:var(--muted)}
+.seg .dots{display:flex;gap:3px;margin-top:5px}
+.seg .dots i{height:6px;flex:1;border-radius:3px;background:var(--line)}
+.seg .dots i.ok{background:var(--ok)}.seg .dots i.rev{background:var(--bad)}.seg .dots i.cur{background:var(--coral)}
+.seg.on{border-color:var(--coral)}
+@media(max-width:620px){.bar{grid-template-columns:repeat(3,minmax(0,1fr))}.seg span{display:none}}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,24px)}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--paper2);border:1.5px solid var(--line)}
+.tag.c{border-color:var(--cob);color:var(--cob)}
+.card h2{font-size:clamp(22px,3.4vw,28px);margin:2px 0 10px}
+.ctx{margin:0 0 12px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:10px 0 6px}
+.chip{font-family:var(--mono);font-weight:700;font-size:15px;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper2);cursor:pointer}
+.chip.x{text-decoration:line-through;opacity:.35}
+.q{font-family:var(--disp);font-weight:700;font-size:19px;margin:14px 0 10px}
+.tw{overflow-x:auto;margin:6px 0 4px}
+table.ft{border-collapse:collapse;min-width:100%;font-size:16px}
+.ft th,.ft td{border:1.5px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+.ft th{background:var(--paper2);font-family:var(--disp);font-size:14px;text-align:center}
+.ft td:first-child{text-align:left;white-space:normal}
+.ft tr.tot td{font-weight:700;background:var(--paper2)}
+.ft td.num{font-family:var(--mono)}
+.ft input{width:88px;font-family:var(--mono);font-size:16px;text-align:right;padding:7px 8px;border:2px solid var(--line);border-radius:8px;background:var(--paper2)}
+.ft input.okc{border-color:var(--ok);background:var(--okbg)}
+.ft input.badc{border-color:var(--bad);background:var(--badbg)}
+.opts{display:grid;gap:8px;margin:6px 0 12px}
+.opt{text-align:left;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;background:var(--paper2);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;cursor:pointer}
+.opt .l{font-family:var(--disp);font-weight:800;color:var(--cob)}
+.opt[aria-checked=true]{border-color:var(--coral);background:var(--paper)}
+.opt.wr{opacity:.5;text-decoration:line-through;border-style:dashed}
+.opt.ri{border-color:var(--ok);background:var(--okbg)}
+.numin{display:flex;gap:8px;align-items:center;margin:4px 0 12px;font-family:var(--mono)}
+.numin input{width:130px;font-family:var(--mono);font-size:18px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--paper2);text-align:right}
+.fb{margin-top:14px;border-radius:12px;padding:12px 14px;border:2px solid}
+.fb.g{background:var(--okbg);border-color:var(--ok)}.fb.b{background:var(--badbg);border-color:var(--bad)}.fb.i{background:var(--paper2);border-color:var(--cob)}
+.fb strong{font-family:var(--disp);display:block}
+.fb .ex{margin-top:6px;white-space:pre-line;font-size:15px}
+.hint{margin-top:12px;border-top:2px dashed var(--line);padding-top:10px;font-size:16px}
+.hint b{color:var(--coral)}
+.save{margin-top:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.dlg{margin-top:14px;background:var(--paper2);border:2px solid var(--cob);border-radius:12px;padding:14px}
+.big{font-family:var(--disp);font-weight:800;font-size:clamp(40px,9vw,64px);line-height:1}
+.big small{font-size:.32em;color:var(--muted)}
+.crit{display:grid;gap:10px;margin:16px 0}
+.cr{border-radius:12px;padding:12px 14px;background:var(--paper2);border-left:6px solid var(--line)}
+.cr.l0{border-color:var(--bad)}.cr.l1{border-color:#d58a12}.cr.l2{border-color:#c2b11a}.cr.l3{border-color:var(--cob)}.cr.l4{border-color:var(--ok)}
+.cr .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.cr .hd b{font-family:var(--disp)}
+.cr .lv{font-weight:800}
+.cr p{margin:4px 0 0;font-size:15px}
+.cr .m{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.rv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.rv .s0{color:var(--bad);font-weight:700}.rv .s1{color:var(--ok);font-weight:700}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+/* ---------- azar con semilla ---------- */
+let R=Math.random;
+function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0;}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const rnd=(a,b)=>Math.floor(R()*(b-a+1))+a, pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmt=(x,d=2)=>{const s=(Math.round(x*10**d)/10**d).toFixed(d).replace(/\.?0+$/,'');return s.replace('.',',');};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const PH=[
+ {n:'Recuento',d:'Cuenta las respuestas'},{n:'Relativas y %',d:'Frecuencia relativa y porcentaje'},
+ {n:'Acumuladas',d:'Frecuencia acumulada'},{n:'Intervalos',d:'Agrupa datos continuos'},
+ {n:'Caza el error',d:'Revisa tablas ajenas'},{n:'Interpreta',d:'Conclusiones del estudio'}];
+const CR={'4.1':'Organizar los datos','7.1':'Representar la información en la tabla','6.1':'Interpretar en el contexto del estudio'};
+
+/* ---------- generación de la misión ---------- */
+function gen(){
+  const S=[];
+  /* Fase 1 */
+  const cat=[['A','En el cuarto, a mano'],['L','En el cuarto, lejos de la cama'],['F','Fuera del cuarto'],['N','No tengo móvil']];
+  let f1;do{f1=[rnd(8,12),rnd(4,8),rnd(3,7)];f1.push(25-f1[0]-f1[1]-f1[2]);}while(f1[3]<1||f1[3]>5);
+  const raw1=shuffle(f1.flatMap((c,i)=>Array(c).fill(cat[i][0])));
+  const ctx1={t:'chips',vals:raw1,intro:'Respuestas de 25 estudiantes a «¿Dónde está tu móvil mientras duermes?». Códigos: A = en el cuarto, a mano; L = en el cuarto, lejos de la cama; F = fuera del cuarto; N = no tengo móvil. Pulsa un dato para tacharlo mientras cuentas.'};
+  S.push({ph:0,crit:'4.1',short:'tipo de variable',type:'mc',ctx:ctx1,q:'¿De qué tipo es la variable «dónde está el móvil mientras duermes»?',
+    opts:['Cuantitativa discreta','Cualitativa','Cuantitativa continua','No es una variable estadística'],ans:1,
+    hint:'Fíjate en las respuestas: ¿son números que se pueden medir o contar, o son cualidades (lugares, colores, opiniones…)?',
+    ex:'Es cualitativa: sus valores son lugares, no números.'});
+  S.push({ph:0,crit:'4.1',short:'frecuencias absolutas',type:'cells',ctx:ctx1,q:'Completa la columna de frecuencias absolutas (f) y el total.',
+    head:['Respuesta','f'],rows:[...cat.map((c,i)=>[c[0]+' · '+c[1],{k:i}]),['Total',{k:4}]],
+    ans:[...f1,25],hint:'Tacha cada dato al contarlo (pulsa sobre él). Al final, el total tiene que ser igual al número de respuestas: 25.',
+    ex:'f: '+cat.map((c,i)=>c[0]+' = '+f1[i]).join(', ')+'. Total = 25.'});
+  /* Fase 2 */
+  const t2=(cols)=>({t:'none'});
+  S.push({ph:1,crit:'7.1',short:'frecuencias relativas',type:'cells',ctx:{t:'txt',intro:'Con el recuento de la fase anterior (25 respuestas). La frecuencia relativa es fr = f : total.'},
+    q:'Completa la frecuencia relativa (fr) de cada respuesta y la suma.',head:['Respuesta','f','fr'],
+    rows:[...cat.map((c,i)=>[c[1],{v:f1[i]},{k:i}]),['Total',{v:25},{k:4}]],ans:[...f1.map(x=>x/25),1],tol:0.0051,
+    hint:'Divide cada f entre 25. Por ejemplo, 8 : 25 = 0,32. Las frecuencias relativas siempre suman 1.',
+    ex:'fr: '+f1.map(x=>fmt(x/25)).join('; ')+'. Suman 1.'});
+  S.push({ph:1,crit:'7.1',short:'porcentajes',type:'cells',ctx:{t:'txt',intro:'Ahora pasa cada frecuencia relativa a porcentaje.'},
+    q:'Completa la columna de porcentajes (%) y la suma.',head:['Respuesta','f','fr','%'],
+    rows:[...cat.map((c,i)=>[c[1],{v:f1[i]},{v:fmt(f1[i]/25)},{k:i}]),['Total',{v:25},{v:1},{k:4}]],ans:[...f1.map(x=>x*4),100],tol:0.051,
+    hint:'Multiplica cada fr por 100. Los porcentajes suman 100.',ex:'%: '+f1.map(x=>x*4).join(' %; ')+' %. Suman 100 %.'});
+  /* Fase 3 */
+  let f3;do{f3=[rnd(1,4),rnd(2,6),rnd(3,7),rnd(2,6)];f3.push(20-f3.reduce((a,b)=>a+b,0));}while(f3[4]<1||f3[4]>5);
+  const F3=f3.map((x,i)=>f3.slice(0,i+1).reduce((a,b)=>a+b,0));
+  const ctx3={t:'txt',intro:'Pregunta 7 de la encuesta: «¿Cómo de cansado o cansada te levantas?», de 1 (nada) a 5 (muchísimo). Respondieron 20 estudiantes. La frecuencia acumulada (F) suma las frecuencias hasta ese valor.'};
+  S.push({ph:2,crit:'7.1',short:'frecuencias acumuladas',type:'cells',ctx:ctx3,q:'Completa la columna de frecuencias acumuladas (F).',
+    head:['Cansancio','f','F'],rows:f3.map((x,i)=>[String(i+1),{v:x},{k:i}]),ans:F3,
+    hint:'La primera F es igual a la primera f. Cada F siguiente es la F anterior más la f de su fila. La última tiene que ser 20.',
+    ex:'F: '+F3.join(', ')+'.'});
+  const tab3={t:'table',intro:'Tabla completa del cansancio al levantarse (20 estudiantes):',head:['Cansancio','f','F'],rows:f3.map((x,i)=>[String(i+1),x,F3[i]])};
+  S.push({ph:2,crit:'6.1',short:'leer la acumulada',type:'num',ctx:tab3,q:'¿Cuántas personas se levantan con un cansancio de 3 o menos?',ans:F3[2],unit:'personas',
+    hint:'«3 o menos» es 1, 2 y 3. Esa suma ya la tienes en una casilla de la columna F.',ex:'Es la frecuencia acumulada de 3: F = '+F3[2]+'.'});
+  S.push({ph:2,crit:'6.1',short:'porcentaje del grupo',type:'num',ctx:tab3,q:'¿Qué porcentaje del grupo se levanta con un cansancio de 4 o 5?',ans:(20-F3[2])*5,unit:'%',tol:0.051,
+    hint:'Las personas con 4 o 5 son el total menos las que tienen 3 o menos. Después divide entre 20 y multiplica por 100.',
+    ex:'20 − '+F3[2]+' = '+(20-F3[2])+' personas → '+(20-F3[2])+' : 20 · 100 = '+(20-F3[2])*5+' %.'});
+  /* Fase 4 */
+  let c4;do{c4=[rnd(3,6),rnd(7,11),rnd(6,9),rnd(3,6)];c4.push(30-c4.reduce((a,b)=>a+b,0));}while(c4[4]<1||c4[4]>4);
+  let raw4=[];c4.forEach((c,i)=>{const a=2*i;for(let j=0;j<c;j++)raw4.push(j===0&&i>0?a:a+pick([0,.5,1,1,1.5]));});
+  raw4=shuffle(raw4);
+  const bnd=pick([2,4,6].filter(b=>raw4.includes(b)));
+  const IV=['[0, 2)','[2, 4)','[4, 6)','[6, 8)','[8, 10)'];
+  const ctx4={t:'chips',vals:raw4.map(v=>fmt(v,1)),intro:'Pregunta 2 de la encuesta: horas de pantalla al día fuera de clase, de 30 estudiantes. Hay muchos valores distintos, así que los agrupamos en intervalos de 2 horas. Pulsa un dato para tacharlo.'};
+  const o4=shuffle([{t:'En el intervalo ['+(bnd-2)+', '+bnd+')',ok:0},{t:'En el intervalo ['+bnd+', '+(bnd+2)+')',ok:1},{t:'En los dos intervalos',ok:0},{t:'En ninguno: hay que quitar ese dato',ok:0}]);
+  S.push({ph:3,crit:'4.1',short:'extremos del intervalo',type:'mc',ctx:ctx4,q:'Una persona contestó '+bnd+' horas. ¿En qué intervalo se cuenta?',opts:o4.map(o=>o.t),ans:o4.findIndex(o=>o.ok),
+    hint:'El corchete [ incluye el extremo y el paréntesis ) lo deja fuera. ¿Qué intervalo empieza en '+bnd+'?',
+    ex:bnd+' está en ['+bnd+', '+(bnd+2)+'): el intervalo incluye su extremo izquierdo y no el derecho.'});
+  S.push({ph:3,crit:'4.1',short:'recuento por intervalos',type:'cells',ctx:ctx4,q:'Completa la frecuencia absoluta (f) de cada intervalo y el total.',
+    head:['Horas','f'],rows:[...IV.map((v,i)=>[v,{k:i}]),['Total',{k:5}]],ans:[...c4,30],
+    hint:'Cuenta intervalo a intervalo y tacha lo que ya has contado. Los valores 2, 4, 6 y 8 van en el intervalo que empieza por ellos. Total: 30.',
+    ex:'f: '+c4.join(', ')+'. Total = 30.'});
+  S.push({ph:3,crit:'7.1',short:'marcas de clase',type:'cells',ctx:{t:'txt',intro:'La marca de clase es el punto medio del intervalo y representa a todos sus datos.'},
+    q:'Completa la marca de clase (x) de cada intervalo.',head:['Horas','x','f'],rows:IV.map((v,i)=>[v,{k:i},{v:c4[i]}]),ans:[1,3,5,7,9],
+    hint:'Suma los dos extremos y divide entre 2. Por ejemplo, en [0, 2): (0 + 2) : 2 = 1.',ex:'x: 1, 3, 5, 7 y 9.'});
+  /* Fase 5 */
+  const C5=['Nunca','1 o 2','De 3 a 5','Más de 5'];
+  function errStep(kind){
+    let f;do{f=[rnd(6,9),rnd(4,7),rnd(2,4)];f.push(20-f[0]-f[1]-f[2]);}while(f[3]<1||f[3]>4);
+    const F=f.map((x,i)=>f.slice(0,i+1).reduce((a,b)=>a+b,0));
+    const cells=f.map((x,i)=>({f:String(x),fr:fmt(x/20),p:String(x*5),F:String(F[i])}));
+    const tot={f:'20',fr:'1',p:'100'};
+    const i=kind==='F'?rnd(1,2):rnd(0,3);let what,why;
+    if(kind==='fr'){cells[i].fr=fmt(f[i]/10);what='La frecuencia relativa de «'+C5[i]+'»';why='fr = '+f[i]+' : 20 = '+fmt(f[i]/20)+', no '+fmt(f[i]/10)+' (se dividió entre 10). Por eso las fr no suman 1.';}
+    else if(kind==='F'){const w=F[i]+pick([-1,1,f[i]]);cells[i].F=String(w);what='La frecuencia acumulada de «'+C5[i]+'»';why='F = '+F[i-1]+' + '+f[i]+' = '+F[i]+', no '+w+'.';}
+    else{cells[i].p=String(f[i]*10);what='El porcentaje de «'+C5[i]+'»';why=f[i]+' : 20 · 100 = '+f[i]*5+' %, no '+f[i]*10+' %. Por eso los porcentajes no suman 100.';}
+    const others=[];
+    [['fr','La frecuencia relativa de «'],['p','El porcentaje de «'],['F','La frecuencia acumulada de «']].forEach(([k,lab])=>{
+      if(k===kind)return; const j=k==='F'?rnd(1,3):rnd(0,3); others.push(lab+C5[j]+'»');});
+    const o=shuffle([{t:what,ok:1},{t:others[0],ok:0},{t:others[1],ok:0},{t:'La tabla no tiene ningún error',ok:0}]);
+    return {ph:4,crit:'4.1',short:'error en '+(kind==='fr'?'fr':kind==='F'?'F':'%'),type:'mc',
+      ctx:{t:'table',intro:'Otro equipo ha resumido la pregunta 9: «¿Cuántas veces a la semana te despierta un aviso del móvil?» (20 respuestas). Su tabla tiene exactamente un error.',
+        head:['Avisos','f','fr','%','F'],rows:[...cells.map((c,k)=>[C5[k],c.f,c.fr,c.p,c.F]),['Total',tot.f,tot.fr,tot.p,'']]},
+      q:'¿Dónde está el error?',opts:o.map(x=>x.t),ans:o.findIndex(x=>x.ok),
+      hint:'Comprueba tres cosas: fr = f : 20; % = fr · 100; cada F es la anterior más su f. Las fr suman 1 y los % suman 100.',ex:why};
+  }
+  const ks=shuffle(['fr','F','p']);S.push(errStep(ks[0]));S.push(errStep(ks[1]));
+  /* Fase 6 */
+  const pct6=(c4[3]+c4[4])/30*100;
+  const tab6={t:'table',intro:'Tabla de las horas de pantalla del grupo (30 estudiantes):',head:['Horas','x','f'],rows:IV.map((v,i)=>[v,2*i+1,c4[i]])};
+  S.push({ph:5,crit:'6.1',short:'contar en la tabla',type:'num',ctx:tab6,q:'¿Cuántas personas usan pantallas menos de 4 horas al día?',ans:c4[0]+c4[1],unit:'personas',
+    hint:'«Menos de 4 horas» son los intervalos [0, 2) y [2, 4).',ex:c4[0]+' + '+c4[1]+' = '+(c4[0]+c4[1])+' personas.'});
+  S.push({ph:5,crit:'6.1',short:'porcentaje del grupo',type:'num',ctx:tab6,q:'¿Qué porcentaje del grupo usa pantallas 6 horas o más al día? Redondea a las décimas.',ans:Math.round(pct6*10)/10,unit:'%',tol:0.11,
+    hint:'Suma las personas de [6, 8) y [8, 10), divide entre 30 y multiplica por 100.',
+    ex:(c4[3]+c4[4])+' : 30 · 100 ≈ '+fmt(pct6,1)+' %.'});
+  const o6=shuffle([{t:'En este grupo, el '+fmt(pct6,1)+' % usa pantallas 6 horas o más. Para decirlo de todo el centro haría falta una muestra con todos los cursos.',ok:1},
+    {t:'La mayoría del alumnado del centro usa pantallas 6 horas o más al día.',ok:0},
+    {t:'La tabla demuestra que usar pantallas 6 horas o más hace que se duerma peor.',ok:0},
+    {t:'Como hay 30 respuestas, el resultado vale para todo el alumnado de Canarias.',ok:0}]);
+  S.push({ph:5,crit:'6.1',short:'conclusión prudente',type:'mc',ctx:tab6,q:'¿Qué conclusión puede escribir el equipo en su póster?',opts:o6.map(o=>o.t),ans:o6.findIndex(o=>o.ok),
+    hint:'Una buena conclusión dice lo que muestran los datos de este grupo, sin generalizar a quien no se preguntó y sin afirmar causas.',
+    ex:'Solo la primera se limita a lo que muestran los datos. Las otras generalizan más allá de la muestra o afirman una causa que una tabla de una variable no puede demostrar.'});
+  return S;
+}
+
+/* ---------- estado y guardado ---------- */
+const MAXA={mc:2,cells:3,num:3};
+const SK='mfd-frec-v1:';
+let S={screen:'intro',name:'',group:'',st:[],i:0,sel:null,fb:null,hintOpen:false,el:0,dlg:false};
+const norm=n=>n.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'');
+const pack=()=>({v:1,n:S.name,g:S.group,i:S.i,sc:S.screen,el:Math.round(S.el),l:S.st.map(s=>s.log)});
+function save(){try{localStorage.setItem(SK+norm(S.name),JSON.stringify(pack()));localStorage.setItem(SK+'last',JSON.stringify({n:S.name,g:S.group}));}catch(e){}}
+const code=()=>{try{return btoa(unescape(encodeURIComponent(JSON.stringify(pack()))));}catch(e){return '';}};
+function apply(p){if(!p||!Array.isArray(p.l)||p.l.length!==S.st.length)return false;S.st.forEach((s,k)=>{if(p.l[k])s.log=p.l[k];});S.i=Math.min(p.i||0,S.st.length-1);S.el=p.el||0;S.screen=p.sc==='end'?'end':'play';return true;}
+function start(fromCode){
+  R=mulberry(hash(norm(S.name)));S.st=gen();R=Math.random;
+  S.st.forEach(s=>s.log={a:[],st:null,h:false});S.i=0;S.el=0;S.sel=null;S.fb=null;S.hintOpen=false;S.screen='play';
+  let p=fromCode;if(!p){try{p=JSON.parse(localStorage.getItem(SK+norm(S.name)));}catch(e){p=null;}}
+  apply(p);save();render();
+}
+
+/* ---------- reloj ---------- */
+let tick=null;
+function clock(){clearInterval(tick);if(S.screen!=='play')return;let n=0;tick=setInterval(()=>{S.el++;n++;const c=document.getElementById('clk');if(c){c.textContent=mmss(S.el)+' / 35:00';c.classList.toggle('late',S.el>2100);}if(n%10===0)save();},1000);}
+const mmss=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+
+/* ---------- pantallas ---------- */
+const app=document.getElementById('app');
+function render(){
+  document.getElementById('hero').hidden=S.screen!=='intro';
+  if(S.screen==='intro')intro();else if(S.screen==='play')play();else end();
+  clock();
+}
+function intro(){
+  app.innerHTML=`<section class="panel">
+    <h2 style="font-size:26px">Cómo funciona</h2>
+    <div class="phs">${PH.map((p,i)=>`<div class="ph"><b>${i+1}. ${p.n}</b><span>${p.d}</span></div>`).join('')}</div>
+    <p>Son 15 pasos. Tienes varios intentos en cada uno y puedes pedir una pista; la pista resta un poco en la evaluación. Si fallas todos los intentos, verás la solución y seguirás.</p>
+    <p class="note">Tu progreso se guarda en este dispositivo al entrar con el mismo nombre. Si vas a cambiar de ordenador, pulsa «Guardar y salir» y copia tu código de continuación.</p>
+    <label class="f" for="nm">Nombre y apellidos</label><input class="t" id="nm" autocomplete="name" value="${esc(S.name)}">
+    <label class="f" for="gr">Curso y grupo</label><input class="t" id="gr" placeholder="4.º ESO A" value="${esc(S.group)}">
+    <p class="err" id="e"></p>
+    <div class="row"><button class="btn" id="go">Empezar o continuar</button><button class="lnk" id="hc">Tengo un código de continuación</button></div>
+    <div id="cbox" hidden class="dlg"><label class="f" for="cd" style="margin-top:0">Pega aquí tu código</label><textarea class="t" id="cd"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn alt" id="cg">Continuar con el código</button></div></div>
+  </section>`;
+  const go=()=>{S.name=nm.value.trim();S.group=gr.value.trim();if(S.name.length<3){e.textContent='Escribe tu nombre y apellidos: aparecerán en el informe.';nm.focus();return;}start();};
+  const nm=document.getElementById('nm'),gr=document.getElementById('gr'),e=document.getElementById('e');
+  document.getElementById('go').onclick=go;
+  [nm,gr].forEach(x=>x.addEventListener('keydown',ev=>{if(ev.key==='Enter')go();}));
+  document.getElementById('hc').onclick=()=>{const b=document.getElementById('cbox');b.hidden=!b.hidden;if(!b.hidden)document.getElementById('cd').focus();};
+  document.getElementById('cg').onclick=()=>{
+    let p=null;try{p=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('cd').value.trim()))));}catch(x){}
+    if(!p||!p.n){e.textContent='El código no es válido. Cópialo entero, sin espacios de más.';return;}
+    S.name=p.n;S.group=p.g||'';start(p);
+  };
+}
+function bar(){
+  return `<div class="bar" aria-hidden="true">${PH.map((p,k)=>{const ss=S.st.map((s,j)=>({s,j})).filter(o=>o.s.ph===k);
+    return `<div class="seg ${S.st[S.i].ph===k?'on':''}"><b>Fase ${k+1}</b><span>${p.n}</span><div class="dots">${ss.map(o=>`<i class="${o.j===S.i?'cur':o.s.log.st==='rev'?'rev':o.s.log.st?'ok':''}"></i>`).join('')}</div></div>`;}).join('')}</div>`;
+}
+function ctxHtml(c){
+  let h=c.intro?`<p class="ctx">${esc(c.intro)}</p>`:'';
+  if(c.t==='chips')h+=`<div class="chips">${c.vals.map((v,k)=>`<button class="chip" data-c="${k}" aria-pressed="false">${esc(v)}</button>`).join('')}</div>`;
+  if(c.t==='table')h+=`<div class="tw"><table class="ft"><thead><tr>${c.head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${c.rows.map(r=>`<tr class="${r[0]==='Total'?'tot':''}">${r.map((x,k)=>`<td class="${k?'num':''}">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return h;
+}
+const marks={};
+function play(){
+  const s=S.st[S.i],lg=s.log,done=!!lg.st,last=lg.a[lg.a.length-1];
+  let body='';
+  if(s.type==='mc'){
+    body=`<div class="opts" role="radiogroup">${s.opts.map((o,k)=>{const tried=lg.a.includes(k);const cls=done&&k===s.ans?'ri':tried?'wr':'';
+      return `<button class="opt ${cls}" role="radio" aria-checked="${S.sel===k}" data-o="${k}" ${tried||done?'disabled':''}><span class="l">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`;}).join('')}</div>`;
+  }else if(s.type==='num'){
+    const v=done&&lg.st==='rev'?fmt(s.ans,2):last!=null?last:'';
+    body=`<label class="numin"><input id="n0" inputmode="decimal" autocomplete="off" value="${esc(v)}" ${done?'disabled':''} aria-label="Respuesta"> ${esc(s.unit)}</label>`;
+  }else{
+    const ok=last?last.ok:[];
+    body=`<div class="tw"><table class="ft"><thead><tr>${s.head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${s.rows.map(r=>`<tr class="${r[0]==='Total'?'tot':''}">${r.map((c,k)=>{
+      if(typeof c==='string')return `<td>${esc(c)}</td>`;
+      if('v' in c)return `<td class="num">${esc(typeof c.v==='number'?fmt(c.v):c.v)}</td>`;
+      const val=done&&lg.st==='rev'?fmt(s.ans[c.k]):last?last.v[c.k]:'';const st=last?(ok[c.k]?'okc':'badc'):'';
+      return `<td><input data-k="${c.k}" class="${done&&lg.st==='rev'?'okc':st}" inputmode="decimal" autocomplete="off" value="${esc(val)}" ${done||ok[c.k]?'disabled':''} aria-label="${esc(r[0]+' · '+s.head[k])}"></td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  const left=MAXA[s.type]-lg.a.length,isLast=S.i===S.st.length-1;
+  const fb=S.fb?`<div class="fb ${S.fb.k}" role="status"><strong>${esc(S.fb.t)}</strong>${S.fb.m?esc(S.fb.m):''}${S.fb.ex?`<div class="ex">${esc(S.fb.ex)}</div>`:''}</div>`:'';
+  app.innerHTML=`<div class="top"><span class="who">${esc(S.name)} · paso ${S.i+1} de ${S.st.length}</span><span class="clock" id="clk">${mmss(S.el)} / 35:00</span></div>
+  ${bar()}
+  <section class="card">
+    <div class="tags"><span class="tag">Fase ${s.ph+1} · ${PH[s.ph].n}</span><span class="tag c">Criterio ${s.crit}</span></div>
+    ${ctxHtml(s.ctx)}
+    <div class="q">${esc(s.q)}</div>
+    ${body}
+    <div class="row">
+      ${done?`<button class="btn alt" id="nx">${isLast?'Ver mi informe':'Siguiente'}</button>`:`<button class="btn" id="ck" ${s.type==='mc'&&S.sel===null?'disabled':''}>Comprobar</button>`}
+      ${!done&&!S.hintOpen&&!lg.h?`<button class="lnk" id="ht">Pedir una pista</button>`:''}
+    </div>
+    ${!done?`<p class="note" style="margin:8px 0 0">Intentos que te quedan: ${left}${s.type==='cells'?' · las casillas en verde ya están bien':''}${s.type!=='mc'?' · usa coma para los decimales':''}</p>`:''}
+    ${!done&&(S.hintOpen||lg.h)?`<div class="hint"><b>Pista:</b> ${esc(s.hint)}</div>`:''}
+    ${fb}
+  </section>
+  <div class="save"><span class="note">Se guarda solo en este dispositivo.</span><button class="btn gh" id="sv">Guardar y salir</button></div>
+  ${S.dlg?`<div class="dlg" id="dl"><b>Tu código de continuación</b><p class="note" style="margin:6px 0">Cópialo y guárdalo (por ejemplo, en un correo a ti mismo o en Classroom). En otro ordenador, pulsa «Tengo un código de continuación» y pégalo.</p>
+    <textarea class="t" id="cc" readonly>${esc(code())}</textarea><div class="row" style="margin-top:8px"><button class="btn alt" id="cp">Copiar código</button><button class="lnk" id="ex">Salir al inicio</button><span class="note" id="cpm"></span></div></div>`:''}`;
+  const key=S.i+'';marks[key]=marks[key]||{};
+  app.querySelectorAll('.chip').forEach(b=>{const k=b.dataset.c;if(marks[key][k]){b.classList.add('x');b.setAttribute('aria-pressed','true');}
+    b.onclick=()=>{marks[key][k]=!marks[key][k];b.classList.toggle('x');b.setAttribute('aria-pressed',String(!!marks[key][k]));};});
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.sel=+b.dataset.o;S.fb=null;keep();});
+  app.querySelectorAll('.ft input,#n0').forEach(x=>x.addEventListener('keydown',ev=>{if(ev.key==='Enter'){const c=document.getElementById('ck');c&&c.click();}}));
+  const ck=document.getElementById('ck');if(ck)ck.onclick=check;
+  const nx=document.getElementById('nx');if(nx){nx.onclick=next;nx.focus();}
+  const ht=document.getElementById('ht');if(ht)ht.onclick=()=>{S.hintOpen=true;lg.h=true;save();keep();};
+  document.getElementById('sv').onclick=()=>{save();S.dlg=!S.dlg;keep();if(S.dlg){const c=document.getElementById('cc');c&&c.select();}};
+  const cp=document.getElementById('cp');if(cp)cp.onclick=async()=>{const t=document.getElementById('cc');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true;}catch(x){}
+    document.getElementById('cpm').textContent=ok?'Copiado.':'Selecciónalo y copia con Ctrl + C.';};
+  const ex=document.getElementById('ex');if(ex)ex.onclick=()=>{save();S.dlg=false;S.screen='intro';render();window.scrollTo(0,0);};
+}
+function keep(){const v={};app.querySelectorAll('.ft input,#n0').forEach(x=>v[x.dataset.k||'n']=x.value);play();app.querySelectorAll('.ft input,#n0').forEach(x=>{const k=x.dataset.k||'n';if(k in v&&!x.disabled)x.value=v[k];});}
+const parse=t=>{t=String(t).trim().replace(/\s|%/g,'').replace(',','.');return /^-?\d+(\.\d+)?$/.test(t)?Number(t):NaN;};
+function check(){
+  const s=S.st[S.i],lg=s.log,tol=s.tol||0.001;let ok;
+  if(s.type==='mc'){if(S.sel===null)return;ok=S.sel===s.ans;lg.a.push(S.sel);}
+  else if(s.type==='num'){const raw=document.getElementById('n0').value,x=parse(raw);
+    if(isNaN(x)){S.fb={k:'i',t:'Escribe un número.',m:' Este intento no cuenta.'};keep();return;}
+    ok=Math.abs(x-s.ans)<=tol;lg.a.push(raw.trim());}
+  else{const prev=lg.a[lg.a.length-1];const v=s.ans.map((a,k)=>{const inp=app.querySelector(`.ft input[data-k="${k}"]`);return inp?inp.value.trim():'';});
+    if(v.some(x=>isNaN(parse(x)))){S.fb={k:'i',t:'Rellena todas las casillas con números.',m:' Este intento no cuenta.'};keep();return;}
+    const oks=v.map((x,k)=>Math.abs(parse(x)-s.ans[k])<=tol);ok=oks.every(Boolean);lg.a.push({v,ok:oks});}
+  const n=lg.a.length;
+  if(ok){lg.st=n===1?'ok1':'ok';S.fb={k:'g',t:n===1?'¡Correcto a la primera!':'¡Correcto!',ex:s.ex};}
+  else if(n>=MAXA[s.type]){lg.st='rev';S.fb={k:'b',t:'Se acabaron los intentos. Así se resuelve:',ex:(s.type==='mc'?'Respuesta: '+'ABCD'[s.ans]+') '+s.opts[s.ans]+'\n':'')+s.ex};}
+  else{const bad=s.type==='cells'?lg.a[n-1].ok.filter(x=>!x).length:0;
+    S.fb={k:'b',t:'Todavía no.',m:(bad?' Revisa las '+bad+' casillas en rojo.':' Revisa tu razonamiento.')+' Te queda'+(MAXA[s.type]-n>1?'n ':' ')+(MAXA[s.type]-n)+' intento'+(MAXA[s.type]-n>1?'s.':'.')};}
+  S.sel=null;save();play();
+}
+function next(){S.fb=null;S.sel=null;S.hintOpen=false;if(S.i<S.st.length-1)S.i++;else S.screen='end';save();render();window.scrollTo(0,0);}
+
+/* ---------- autocorrección por criterios ---------- */
+const LV=['Insuficiente','Suficiente','Bien','Notable','Sobresaliente'],LS=['IN','SU','BI','NT','SB'];
+const DESC={
+ '4.1':['No consigue organizar los datos: necesita ver la mayoría de los recuentos y agrupaciones.',
+  'Organiza los datos en los casos sencillos, con errores frecuentes en el recuento o en los extremos de los intervalos.',
+  'Organiza los datos con algún error que corrige al revisar y detecta algunos errores en tablas ajenas.',
+  'Cuenta y agrupa los datos correctamente casi siempre, respeta los extremos de los intervalos y detecta los errores de una tabla.',
+  'Organiza todos los datos con precisión y a la primera, y detecta los errores de una tabla sin ayuda.'],
+ '7.1':['No completa las columnas de la tabla aunque disponga de pistas.',
+  'Completa alguna columna (fr, %, F o marca de clase) tras varios intentos.',
+  'Completa la mayoría de las columnas con algún error que corrige.',
+  'Completa correctamente todas las columnas, casi siempre a la primera.',
+  'Completa todas las columnas a la primera y sin pistas, comprobando que los totales cuadran.'],
+ '6.1':['No extrae información de la tabla para responder a preguntas sobre el estudio.',
+  'Responde a preguntas directas, con errores frecuentes al usar acumuladas o porcentajes.',
+  'Responde a la mayoría de las preguntas sobre el estudio con algún error corregido.',
+  'Usa frecuencias acumuladas y porcentajes para responder correctamente y saca conclusiones prudentes.',
+  'Interpreta la tabla con precisión a la primera y distingue lo que los datos permiten afirmar de lo que no (muestra y causa).']};
+const val=s=>{const l=s.log;let v=l.st==='ok1'?1:l.st==='ok'?(l.a.length===2?.7:.4):0;if(l.h&&v>0)v=Math.max(0,v-.15);return v;};
+const lvl=r=>r>=.9?4:r>=.75?3:r>=.6?2:r>=.45?1:0;
+function rubric(){return Object.keys(CR).map(c=>{const ss=S.st.filter(s=>s.crit===c);const r=ss.reduce((a,s)=>a+val(s),0)/ss.length;
+  return {c,name:CR[c],r,lv:lvl(r),ok1:ss.filter(s=>s.log.st==='ok1').length,ok:ss.filter(s=>s.log.st==='ok'||s.log.st==='ok1').length,n:ss.length,h:ss.filter(s=>s.log.h).length};});}
+function ansText(s){if(s.type==='mc')return 'ABCD'[s.ans]+') '+s.opts[s.ans];if(s.type==='num')return fmt(s.ans,2)+' '+s.unit;return s.ans.map(x=>fmt(x)).join(' ; ');}
+function attText(s,a){if(s.type==='mc')return 'ABCD'[a]+') '+s.opts[a];if(s.type==='num')return a+' '+s.unit;return a.v.join(' ; ')+'  ('+a.ok.filter(Boolean).length+' de '+a.ok.length+' casillas bien)';}
+
+function end(){
+  const rb=rubric(),okT=S.st.filter(s=>s.log.st&&s.log.st!=='rev').length;
+  app.innerHTML=`<section class="panel">
+    <p class="note" style="margin:0">Misión terminada · ${esc(S.name)} · ${mmss(S.el)} de trabajo</p>
+    <div class="big">${okT}<small> de ${S.st.length} pasos resueltos</small></div>
+    <div class="row" style="margin-top:16px"><button class="btn" id="pdf">Descargar mi informe (PDF)</button><button class="lnk" id="bk">Volver a revisar los pasos</button></div>
+    <p class="err" id="e" role="status"></p>
+    <p class="note" style="margin-top:0">Entrega el PDF en la tarea de Classroom. Incluye tus respuestas, todos tus intentos, las pistas usadas y la autocorrección por criterios.</p>
+    <h2 style="font-size:24px;margin-top:18px">Autocorrección por criterios</h2>
+    <div class="crit">${rb.map(x=>`<div class="cr l${x.lv}"><div class="hd"><b>${x.c} · ${esc(x.name)}</b><span class="lv">${LV[x.lv]} (${LS[x.lv]})</span></div><p>${esc(DESC[x.c][x.lv])}</p><div class="m">${x.ok} de ${x.n} pasos bien · ${x.ok1} a la primera · ${x.h} con pista · ${Math.round(x.r*100)} % de logro</div></div>`).join('')}</div>
+    <div>${S.st.map((s,k)=>`<div class="rv"><span>${k+1}</span><span>Fase ${s.ph+1} · ${esc(s.short)} (${s.crit})</span><span class="${s.log.st==='rev'?'s0':'s1'}">${s.log.st==='rev'?'revisar':s.log.st==='ok1'?'a la primera':'bien'}</span></div>`).join('')}</div>
+  </section>`;
+  document.getElementById('pdf').onclick=download;
+  document.getElementById('bk').onclick=()=>{S.screen='play';S.i=0;S.fb=null;render();};
+}
+
+/* ---------- informe PDF ---------- */
+const lat=t=>String(t).replace(/[−–—]/g,'-').replace(/→/g,'->').replace(/≈/g,'~').replace(/·/g,'x').replace(/[«»“”]/g,'"').replace(/…/g,'...').replace(/[^\x00-\xFF]/g,'?');
+function buildPDF(){
+  const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'});const M=15,W=180;let y=0;
+  const C={ink:[20,26,46],mut:[85,96,123],ok:[13,122,79],bad:[191,47,39],cob:[42,71,201],cor:[232,70,42]};
+  const add=(t,o={})=>{const sz=o.size||10;d.setFont('helvetica',o.bold?'bold':'normal');d.setFontSize(sz);d.setTextColor(...(o.color||C.ink));
+    d.splitTextToSize(lat(t),W-(o.ind||0)).forEach(l=>{if(y>282){d.addPage();y=16;}d.text(l,M+(o.ind||0),y);y+=sz*.45+1;});y+=o.after||0;};
+  const now=new Date();const fecha=now.toLocaleDateString('es-ES')+' '+now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  d.setFillColor(...C.cob);d.rect(0,0,210,30,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(18);d.text(lat('Misión Feria de datos: tablas de frecuencias'),M,14);
+  d.setFont('helvetica','normal');d.setFontSize(10);d.text(lat('Matemáticas A · 4.º ESO · SA3 «Pantallas y descanso» · IES El Mayorazgo'),M,22);
+  y=40;add('Alumno/a: '+S.name,{bold:true,size:12});add('Curso y grupo: '+(S.group||'-')+'     Fecha: '+fecha+'     Tiempo de trabajo: '+mmss(S.el),{color:C.mut,after:1});
+  const okT=S.st.filter(s=>s.log.st&&s.log.st!=='rev').length;
+  add('Pasos resueltos: '+okT+' de '+S.st.length+' ('+S.st.filter(s=>s.log.st==='ok1').length+' a la primera; pistas usadas: '+S.st.filter(s=>s.log.h).length+')',{after:3});
+  add('Autocorrección por criterios de evaluación',{bold:true,size:12,color:C.cor,after:1});
+  add('Logro por paso: a la primera 100 %; segundo intento 70 %; tercer intento 40 %; solución mostrada 0 %. Cada pista resta 15 puntos. Niveles: IN < 45 %; SU 45-59 %; BI 60-74 %; NT 75-89 %; SB 90 % o más.',{size:8.5,color:C.mut,after:2});
+  const cw=[36,28.8,28.8,28.8,28.8,28.8];
+  const hdr=()=>{let x=M;d.setFontSize(8);['Criterio',...LV].forEach((t,i)=>{d.setFillColor(...C.ink);d.setDrawColor(...C.mut);d.rect(x,y,cw[i],6,'FD');d.setFont('helvetica','bold');d.setTextColor(255,255,255);d.text(lat(t),x+1.5,y+4.1);x+=cw[i];});y+=6;};
+  hdr();
+  rubric().forEach(r=>{d.setFontSize(7.5);const cells=[null,...DESC[r.c]].map((t,i)=>d.splitTextToSize(lat(i?t:r.c+' '+r.name),cw[i]-3));
+    const res=d.splitTextToSize(lat(r.ok+'/'+r.n+' pasos, '+Math.round(r.r*100)+' % de logro'),cw[0]-3);
+    const h=Math.max(cells[0].length+res.length+1,...cells.slice(1).map(c=>c.length))*3.2+3;if(y+h>284){d.addPage();y=16;hdr();}
+    let x=M;for(let i=0;i<6;i++){const hit=i===r.lv+1;d.setFillColor(...(hit?[211,238,224]:[255,255,255]));d.setDrawColor(...C.mut);d.rect(x,y,cw[i],h,'FD');
+      d.setFont('helvetica',hit||!i?'bold':'normal');d.setFontSize(7.5);d.setTextColor(...(!i?C.ink:hit?C.ok:C.mut));d.text(cells[i],x+1.5,y+3.6);
+      if(!i){d.setFont('helvetica','normal');d.setTextColor(...C.mut);d.text(res,x+1.5,y+3.6+(cells[0].length+.4)*3.2);}x+=cw[i];}
+    y+=h;});
+  y+=4;add('Nivel propuesto por criterio: '+rubric().map(r=>r.c+' '+LS[r.lv]).join('   ·   '),{bold:true,size:10.5,after:1});
+  add('Observaciones de la profesora: ____________________________________________________________',{size:9,color:C.mut,after:1});
+  add('__________________________________________________________________________________________',{size:9,color:C.mut,after:3});
+  let ph=-1;
+  S.st.forEach((s,k)=>{const l=s.log;if(y>250){d.addPage();y=16;}
+    if(s.ph!==ph){ph=s.ph;d.setDrawColor(...C.cor);d.setLineWidth(.5);d.line(M,y,M+W,y);y+=5;add('Fase '+(ph+1)+' · '+PH[ph].n,{bold:true,size:11.5,color:C.cor,after:1});}
+    add('Paso '+(k+1)+' (criterio '+s.crit+'): '+s.q,{bold:true,size:9.5});
+    if(s.ctx.intro)add(s.ctx.intro,{size:8.5,color:C.mut,ind:3});
+    if(s.ctx.t==='table')add(s.ctx.head.join(' | ')+'\n'+s.ctx.rows.map(r=>r.join(' | ')).join('\n'),{size:8.5,color:C.mut,ind:3});
+    if(s.ctx.t==='chips')add('Datos: '+s.ctx.vals.join('  '),{size:8.5,color:C.mut,ind:3});
+    l.a.forEach((a,j)=>{const good=s.type==='cells'?a.ok.every(Boolean):s.type==='mc'?a===s.ans:Math.abs(parse(a)-s.ans)<=(s.tol||.001);
+      add('Intento '+(j+1)+': '+attText(s,a)+'  ->  '+(good?'CORRECTO':'INCORRECTO'),{size:9,ind:4,color:good?C.ok:C.bad});});
+    if(!l.a.length)add('Sin responder.',{size:9,ind:4,color:C.bad});
+    if(l.st==='rev'||!l.st)add('Respuesta correcta: '+ansText(s),{size:9,ind:4,color:C.mut});
+    add('Explicación: '+s.ex,{size:8.5,ind:4,color:C.mut});
+    add('Pista usada: '+(l.h?'sí':'no'),{size:8.5,ind:4,color:C.mut,after:2});});
+  const n=d.getNumberOfPages();for(let p=1;p<=n;p++){d.setPage(p);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(120,128,145);d.text(lat('Misión Feria de datos · '+S.name+' · página '+p+' de '+n),M,291);}
+  return d;
+}
+async function download(){
+  const e=document.getElementById('e');e.style.color='';e.textContent='Preparando el PDF…';
+  let doc;try{doc=buildPDF();}catch(x){e.textContent='No se pudo crear el PDF. Recarga la página y vuelve a entrar con tu nombre.';return;}
+  const blob=doc.output('blob');const slug=lat(S.name).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'alumno';
+  const filename='Frecuencias_'+slug+'.pdf';let dl=null;
+  try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;}catch(x){dl=null;}
+  try{
+    if(dl){await dl.save({filename,data:blob});e.style.color='var(--ok)';e.textContent='PDF guardado. Ya puedes subirlo a Classroom.';}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();e.style.color='var(--ok)';e.textContent='Descarga iniciada. Si no aparece el archivo, avisa a tu profesora.';}
+  }catch(x){e.style.color='var(--bad)';e.textContent=x&&x.code==='declined'?'Cancelaste la descarga. Pulsa otra vez cuando quieras guardarlo.':'No se pudo guardar el PDF. Inténtalo de nuevo.';}
+}
+
+try{const l=JSON.parse(localStorage.getItem(SK+'last'));if(l){S.name=l.n||'';S.group=l.g||'';}}catch(e){}
+window.__mfd={S,gen,check,next,rubric,buildPDF,setName:n=>{S.name=n;}};
+render();
+}
+</script>
+</body>
+</html>
